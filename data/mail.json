@@ -1,0 +1,5 @@
+{ "items": [
+    { "from": "田中さん", "subject": "資料の確認のお願い", "unread": true },
+    { "from": "経理", "subject": "今月の請求書について", "unread": true },
+    { "from": "ニュースレター", "subject": "今週のおすすめ", "unread": false }
+  ] }

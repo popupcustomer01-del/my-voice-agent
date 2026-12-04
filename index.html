@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIエージェント</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div id="clock">--:--</div>
+  <div id="date"></div>
+  <div id="wakeHint"></div>
+</header>
+<main>
+  <section class="col" id="left"></section>
+  <section id="center">
+    <div id="orbWrap"><div id="orb"></div><div id="ring"></div></div>
+    <div id="agentName">ノア</div>
+    <div id="status">準備中…</div>
+    <button id="startBtn">起動</button>
+    <div id="heard"></div>
+    <div id="reply"></div>
+  </section>
+  <section class="col" id="right"></section>
+</main>
+<footer id="note"></footer>
+<script src="app.js"></script>
+</body>
+</html>

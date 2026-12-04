@@ -1,0 +1,8 @@
+{
+  "name": "ノア",
+  "personality": "やさしい",
+  "panels": ["予定", "会議", "メール", "Codexの進み具合", "天気"],
+  "skills": ["予定", "会議", "メール", "進み具合", "天気", "メモ"],
+  "weather": { "city": "東京", "latitude": 35.6895, "longitude": 139.6917 },
+  "wake": { "mode": "both", "word": "ねえノア" }
+}

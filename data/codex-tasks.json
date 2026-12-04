@@ -1,0 +1,5 @@
+{ "items": [
+    { "title": "AIエージェントの画面づくり", "progress": 100 },
+    { "title": "予定の読み上げ", "progress": 80 },
+    { "title": "カレンダーとの連携", "progress": 30 }
+  ] }
