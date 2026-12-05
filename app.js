@@ -109,20 +109,34 @@ function setupVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { $('status').textContent = 'このブラウザは音声認識に対応していません（Chrome か Edge で開いてください）'; return; }
   recog = new SR(); recog.lang = 'ja-JP'; recog.continuous = true; recog.interimResults = true;
-  const w = cfg.wake || {}; const word = (w.word || '').replace(/[\s、,]/g, '');
-  const nameOnly = (cfg.name || '').replace(/\s/g, '');
-  recog.onresult = async (e) => {
-    const r = e.results[e.results.length - 1]; const txt = r[0].transcript.replace(/\s/g, '');
-    $('heard').textContent = `「${txt}」`;
-    if (!r.isFinal || speaking) return;
+  // 「アリス」「ありす」のように、かなの違いで聞き逃さないよう、ひらがなにそろえて比べる
+  const hira = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  const w = cfg.wake || {}; const word = hira((w.word || '').replace(/[\s、,。]/g, ''));
+  const nameOnly = hira((cfg.name || '').replace(/\s/g, ''));
+  // 聞き取りの確定は遅れることがあるので、言葉が0.9秒変わらなくなったら答える
+  let timer = null, busy = false;
+  recog.onresult = (e) => {
+    if (speaking || busy) return;
+    let raw = ''; for (let i = e.resultIndex; i < e.results.length; i++) raw += e.results[i][0].transcript;
+    raw = raw.replace(/\s/g, ''); if (!raw) return;
+    $('heard').textContent = `「${raw}」`;
+    clearTimeout(timer);
+    // 呼びかけで言葉が止まったときは、続けて用件を言うかもしれないので少し長く待つ
+    const h = hira(raw); const endsWake = !active && ((word && h.endsWith(word)) || (nameOnly && h.endsWith(nameOnly)));
+    timer = setTimeout(async () => { busy = true; try { recog.abort(); } catch {} try { await handle(raw); } finally { busy = false; } }, endsWake ? 1800 : 900);
+  };
+  async function handle(raw) {
+    const txt = hira(raw);
     if (!active) {
       if (w.mode !== 'button' && (txt.includes(word) || (nameOnly && txt.includes(nameOnly)))) {
-        const rest = txt.split(word).pop().replace(nameOnly, '');
+        // ひらがなにそろえた文で呼びかけの位置を探し、その後ろを元の文から取る（1文字ずつ対応しているので位置は同じ）
+        const hit = txt.includes(word) ? word : nameOnly;
+        const rest = raw.slice(txt.lastIndexOf(hit) + hit.length).replace(/^[、,。]/, '');
         if (rest.length > 1) { await respond(rest); } else { wake(); await say(st().greet); }
       }
       return;
     }
-    await respond(txt);
+    await respond(raw);
   };
   recog.onend = () => { if (wantRun && !speaking) { try { recog.start(); } catch {} } };
   recog.onerror = (e) => { if (e.error === 'not-allowed') $('status').textContent = 'マイクが許可されていません（アドレスバーのマイクの印から許可してください）'; };
